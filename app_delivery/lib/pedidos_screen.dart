@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'data/models.dart';
-import 'data/mysql_data_source.dart';
+import 'widgets/animated_bottom_navigation_bar.dart';
 
 class PedidosScreen extends StatefulWidget {
   const PedidosScreen({super.key});
@@ -12,17 +10,6 @@ class PedidosScreen extends StatefulWidget {
 
 class _PedidosScreenState extends State<PedidosScreen> {
   bool _emAndamento = true;
-  late Future<List<CustomerOrder>> _ordersFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadOrders();
-  }
-
-  void _loadOrders() {
-    _ordersFuture = MySqlDataSource.getOrders();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +31,7 @@ class _PedidosScreenState extends State<PedidosScreen> {
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
-                        color: Color(0xFF4A86C5),
+                        color: Color(0xFFC62828),
                       ),
                     ),
                     SizedBox(height: 4),
@@ -98,65 +85,33 @@ class _PedidosScreenState extends State<PedidosScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                child: FutureBuilder<List<CustomerOrder>>(
-                  future: _ordersFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-
-                    if (snapshot.hasError) {
-                      return Column(
-                        children: [
-                          Text(
-                            "Não foi possível carregar os pedidos.\n"
-                            "${snapshot.error}",
-                          ),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            onPressed: () => setState(_loadOrders),
-                            child: const Text("Tentar novamente"),
-                          ),
-                        ],
-                      );
-                    }
-
-                    final orders = snapshot.data!
-                        .where((order) => order.isInProgress == _emAndamento)
-                        .toList();
-                    if (orders.isEmpty) {
-                      return Center(
-                        child: Text(
-                          _emAndamento
-                              ? "Nenhum pedido em andamento."
-                              : "Nenhum pedido anterior.",
-                        ),
-                      );
-                    }
-
-                    return Column(
-                      children: [
-                        for (var index = 0; index < orders.length; index++) ...[
-                          if (index > 0) const SizedBox(height: 14),
-                          _pedidoCard(orders[index]),
-                        ],
-                      ],
-                    );
-                  },
+                child: Column(
+                  children: [
+                    if (_emAndamento)
+                      _pedidoCard(
+                        pedido: "#0001",
+                        status: "Em preparo",
+                        itemCount: 2,
+                        total: "R\$ 00,00",
+                        mostrarDetalhes: true,
+                      )
+                    else
+                      _pedidoCard(
+                        pedido: "#0002",
+                        status: "Cancelado",
+                        itemCount: 1,
+                        total: null,
+                        mostrarDetalhes: false,
+                      ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AnimatedBottomNavigationBar(
         selectedIndex: 2,
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFF6DADA),
-        height: 68,
         onDestinationSelected: (index) {
           if (index == 0) {
             Navigator.pushReplacementNamed(context, "home");
@@ -164,28 +119,6 @@ class _PedidosScreenState extends State<PedidosScreen> {
             Navigator.pushReplacementNamed(context, "buscar");
           }
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view),
-            label: "Home",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
-            label: "Buscar",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
-            label: "Pedidos",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: "Perfil",
-          ),
-        ],
       ),
     );
   }
@@ -217,9 +150,13 @@ class _PedidosScreenState extends State<PedidosScreen> {
     );
   }
 
-  Widget _pedidoCard(CustomerOrder order) {
-    final mostrarDetalhes = order.isInProgress;
-
+  Widget _pedidoCard({
+    required String pedido,
+    required String status,
+    required int itemCount,
+    required String? total,
+    required bool mostrarDetalhes,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -235,10 +172,10 @@ class _PedidosScreenState extends State<PedidosScreen> {
             children: [
               Expanded(
                 child: Text(
-                  "Pedido #${order.id.toString().padLeft(4, '0')}",
+                  "Pedido $pedido",
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF4A86C5),
+                    color: Color(0xFFC62828),
                   ),
                 ),
               ),
@@ -253,27 +190,25 @@ class _PedidosScreenState extends State<PedidosScreen> {
                   border: Border.all(color: const Color(0xFFF3CACA)),
                 ),
                 child: Text(
-                  order.statusLabel,
+                  status,
                   style: const TextStyle(fontSize: 9, color: Color(0xFFB83232)),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            order.restaurantName,
-            style: const TextStyle(
+          const Text(
+            "Nome do restaurante",
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
               color: Color(0xFF202938),
             ),
           ),
           const SizedBox(height: 12),
-          for (int i = 0; i < order.items.length; i++)
+          for (int i = 0; i < itemCount; i++)
             Padding(
-              padding: EdgeInsets.only(
-                bottom: i == order.items.length - 1 ? 0 : 8,
-              ),
+              padding: EdgeInsets.only(bottom: i == itemCount - 1 ? 0 : 8),
               child: Row(
                 children: [
                   Container(
@@ -295,47 +230,36 @@ class _PedidosScreenState extends State<PedidosScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(
+                  const Expanded(
                     child: Text(
-                      "${order.items[i].quantity}x ${order.items[i].productName}",
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF4B4F58),
-                      ),
+                      "1x Nome do produto",
+                      style: TextStyle(fontSize: 12, color: Color(0xFF4B4F58)),
                     ),
                   ),
                 ],
               ),
             ),
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFE4E4E4)),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              if (mostrarDetalhes) ...[
+          if (mostrarDetalhes) ...[
+            const SizedBox(height: 14),
+            const Divider(height: 1, color: Color(0xFFE4E4E4)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
                 const Text(
-                  "Previsão: ",
+                  "Previsão: 00:00",
                   style: TextStyle(fontSize: 11, color: Colors.grey),
                 ),
-                if (order.estimatedAt != null)
-                  Text(
-                    "${order.estimatedAt!.hour.toString().padLeft(2, '0')}:"
-                    "${order.estimatedAt!.minute.toString().padLeft(2, '0')}",
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                const Spacer(),
+                Text(
+                  total ?? "",
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF202938),
                   ),
-              ],
-              const Spacer(),
-              Text(
-                "R\$ ${order.total.toStringAsFixed(2).replaceAll('.', ',')}",
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF202938),
                 ),
-              ),
-            ],
-          ),
-          if (mostrarDetalhes) ...[
+              ],
+            ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,

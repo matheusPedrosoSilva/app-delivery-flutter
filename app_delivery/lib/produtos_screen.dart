@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'data/models.dart';
-import 'data/mysql_data_source.dart';
+import 'widgets/animated_bottom_navigation_bar.dart';
 
 class ProdutosScreen extends StatefulWidget {
   const ProdutosScreen({super.key});
@@ -11,18 +10,6 @@ class ProdutosScreen extends StatefulWidget {
 }
 
 class _ProdutosScreenState extends State<ProdutosScreen> {
-  late Future<List<Product>> _productsFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProducts();
-  }
-
-  void _loadProducts() {
-    _productsFuture = MySqlDataSource.getProducts();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -118,67 +105,44 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      FutureBuilder<List<Product>>(
-                        future: _productsFuture,
-                        builder: (context, snapshot) {
-                          if (snapshot.hasData) {
-                            return Text(
-                              "${snapshot.data!.length} Itens",
-                              style: const TextStyle(fontSize: 12),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
+                      Text("3 Itens", style: TextStyle(fontSize: 12)),
                     ],
                   ),
-                  FutureBuilder<List<Product>>(
-                    future: _productsFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Padding(
-                          padding: EdgeInsets.all(32),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-
-                      if (snapshot.hasError) {
-                        return _loadError(
-                          message: snapshot.error.toString(),
-                          onRetry: () => setState(_loadProducts),
-                        );
-                      }
-
-                      final products = snapshot.data!;
-                      if (products.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(
-                            child: Text("Nenhum produto encontrado."),
-                          ),
-                        );
-                      }
-
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: products.length,
-                        itemBuilder: (context, index) {
-                          final product = products[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 15),
-                            child: SizedBox(
-                              height: 114,
-                              child: produto(
-                                product.name,
-                                product.description,
-                                product.price
-                                    .toStringAsFixed(2)
-                                    .replaceAll('.', ','),
-                              ),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: 1,
+                    itemBuilder: (context, index) {
+                      return Column(
+                        children: [
+                          SizedBox(height: 15),
+                          SizedBox(
+                            height: 114,
+                            child: produto(
+                              "Produto 1",
+                              "Descrição simples",
+                              "29,90",
                             ),
-                          );
-                        },
+                          ),
+                          SizedBox(height: 15),
+                          SizedBox(
+                            height: 114,
+                            child: produto(
+                              "Produto 2",
+                              "Descrição simples",
+                              "59,90",
+                            ),
+                          ),
+                          SizedBox(height: 15),
+                          SizedBox(
+                            height: 114,
+                            child: produto(
+                              "Produto 3",
+                              "Descrição simples",
+                              "69,90",
+                            ),
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -188,7 +152,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AnimatedBottomNavigationBar(
         selectedIndex: 1,
         onDestinationSelected: (index) {
           if (index == 0) {
@@ -197,31 +161,6 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
             Navigator.pushReplacementNamed(context, "pedidos");
           }
         },
-        destinations: [
-          NavigationDestination(icon: Icon(Icons.home), label: "Home"),
-          NavigationDestination(icon: Icon(Icons.search), label: "Buscar"),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            label: "Pedidos",
-          ),
-          NavigationDestination(icon: Icon(Icons.person), label: "Perfil"),
-        ],
-      ),
-    );
-  }
-
-  Widget _loadError({required String message, required VoidCallback onRetry}) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          Text("Não foi possível carregar os produtos.\n$message"),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: onRetry,
-            child: const Text("Tentar novamente"),
-          ),
-        ],
       ),
     );
   }

@@ -149,7 +149,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 Expanded(
                   child: FilledButton.icon(
 
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pushReplacementNamed(context, "home");
+                  },
                   label: Text("Entrar"),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),

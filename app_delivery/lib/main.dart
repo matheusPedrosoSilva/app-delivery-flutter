@@ -9,12 +9,12 @@ void main() {
     MaterialApp( 
       debugShowCheckedModeBanner: false,
       routes: {
-        "home":(context)=> HomeScreen(),
         "login":(context)=> LoginScreen(),
+        "home":(context)=> HomeScreen(),
         "buscar":(context)=> ProdutosScreen(),
         "pedidos":(context)=> PedidosScreen()
       },
-      initialRoute: 'buscar',
+      initialRoute: "login",
     )
   );
 }

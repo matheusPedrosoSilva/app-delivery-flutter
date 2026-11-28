@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'widgets/animated_bottom_navigation_bar.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -282,30 +284,17 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AnimatedBottomNavigationBar(
         selectedIndex: 0,
         onDestinationSelected: (index) {
-          if (index == 1) {
+          if (index == 0) {
+            Navigator.pushReplacementNamed(context, "home");
+          } else if (index == 1) {
             Navigator.pushReplacementNamed(context, "buscar");
           } else if (index == 2) {
             Navigator.pushReplacementNamed(context, "pedidos");
           }
         },
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.home), label: "Home"
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.search), 
-            label: "Buscar"
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            label: "Pedidos",
-            
-          ),
-          NavigationDestination(icon: Icon(Icons.person), label: "Perfil"),
-        ],
       ),
     );
   }
