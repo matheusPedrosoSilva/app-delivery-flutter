@@ -284,6 +284,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
+        onDestinationSelected: (index) {
+          if (index == 1) {
+            Navigator.pushReplacementNamed(context, "buscar");
+          } else if (index == 2) {
+            Navigator.pushReplacementNamed(context, "pedidos");
+          }
+        },
         destinations: [
           NavigationDestination(
             icon: Icon(Icons.home), label: "Home"
